@@ -127,8 +127,20 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 
 ## Parthiyatra registration
 
-GitHub Pages serves `/register/` with an embedded Google Form. The Form writes
-to the **Form Responses 1** tab of **Registration 2027**. The unlisted
-`/loginapssso/` page links to the **Coordinator Dashboard** tab. Google Drive
-sharing controls access to the workbook. No application server or runtime
-credentials are deployed.
+GitHub Pages serves the React form at `/register/` and the unlisted React
+coordinator dashboard at `/loginapssso/`. Both use the same Google Apps Script
+web app. The web app executes as the deployer and accepts public registration
+requests. Dashboard reads require a coordinator session.
+
+`scripts/apps-script/Registration.gs` is the versioned endpoint source. Deploy
+it in the existing Parthiyatra Apps Script project with access set to **Anyone**.
+Set `SCG_ACCESS_KEY_SHA256` and `SCL_ACCESS_KEY_SHA256` in **Script Properties**.
+Each is the SHA-256 hex digest of an independently generated 32-byte random key
+encoded as 64 hex characters. Keep the original keys outside the repository and
+give each coordinator only their own key. The frontend contains only the public
+web app URL.
+
+The web app writes to **Registration 2027 → Form Responses 1**. Existing Google
+Forms responses remain visible in the React dashboard and the existing private
+workbook dashboard. No Cloud Run service, service account key, or billing
+configuration is used by the application.
