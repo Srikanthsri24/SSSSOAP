@@ -124,3 +124,11 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+## Parthiyatra registration
+
+GitHub Pages serves `/register/` with an embedded Google Form. The Form writes
+to the **Form Responses 1** tab of **Registration 2027**. The unlisted
+`/loginapssso/` page links to the **Coordinator Dashboard** tab. Google Drive
+sharing controls access to the workbook. No application server or runtime
+credentials are deployed.

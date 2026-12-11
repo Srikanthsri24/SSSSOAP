@@ -1,0 +1,44 @@
+.registration-launcher {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: flex;
+  align-items: stretch;
+  border-radius: 15px;
+  color: #fff8ec;
+  background: #692a3c;
+  border: 1px solid #ffe3bd70;
+  box-shadow: 0 12px 30px #34132446;
+}
+.registration-launcher a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 14px 0 0 14px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.registration-launcher a > svg { color: #ffc28e; }
+.registration-launcher-event {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #ffe0cc;
+}
+.registration-launcher button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-left: 1px solid #ffffff38;
+  border-radius: 0 14px 14px 0;
+  color: #ffe0cc;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.registration-launcher button:active { cursor: grabbing; }
+.registration-launcher :is(a,button):hover { background-color: #ffffff17; }
+.registration-launcher :is(a,button):focus-visible { outline: 3px solid #fff0cf; outline-offset: -4px; }

@@ -1,0 +1,13 @@
+.py-page{--wine:#692a3c;--wine-dark:#3d1624;--paper:#fffdf9;--edge:#e8dcd0;--quiet:#695b60;background:#f8f2e9;min-height:100vh;color:#321d26;font-family:Arial,sans-serif}
+.py-top{min-height:72px;background:var(--paper);border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px clamp(18px,6vw,90px);font-size:13px;font-weight:700}
+.py-brand,.py-home-link{display:flex;align-items:center;gap:8px}.py-brand img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:1px solid var(--edge)}
+.py-layout{width:min(1160px,calc(100% - 36px));margin:clamp(24px,5vw,65px) auto;display:grid;grid-template-columns:minmax(230px,.7fr) minmax(0,1.6fr);gap:22px;align-items:start}
+.py-intro{border-radius:24px;background:radial-gradient(ellipse at 100% 0,#904355,transparent 65%),var(--wine-dark);color:#fff6e9;padding:clamp(24px,4vw,52px)}
+.py-page h1{font-family:Georgia,serif;font-weight:500;letter-spacing:-.035em;line-height:1.07;font-size:clamp(34px,5vw,58px);margin:15px 0}
+.py-intro h1 em{color:#ffbd80}.py-intro p{line-height:1.65;color:#f3dccd}.py-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--wine);display:flex;align-items:center;gap:7px}.py-intro .py-kicker{color:#ffc28e}
+.py-card{background:var(--paper);border:1px solid var(--edge);border-radius:24px;padding:clamp(20px,4vw,42px);box-shadow:0 10px 32px #5a28300a;min-width:0}.py-card p:not(.py-kicker){color:var(--quiet);line-height:1.6}
+.py-page a:focus-visible{outline:3px solid #ab543a;outline-offset:3px}.py-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:11px 17px;background:var(--wine);color:white;font-size:14px;font-weight:700}.py-form-link{margin-top:22px}.py-intro .py-button{background:#ffe1c6;color:var(--wine-dark)}
+.py-login{width:min(540px,calc(100% - 36px));margin:clamp(36px,10vh,110px) auto}.py-login h1{font-size:clamp(30px,5vw,46px)}
+.py-form-card{padding:0;overflow:hidden}.py-form-card iframe{display:block;width:100%;height:clamp(740px,86vh,1100px);border:0;background:#f0ebf8}
+@media(max-width:740px){.py-layout{grid-template-columns:1fr;gap:14px}.py-intro h1 br{display:none}.py-form-card iframe{height: max(730px,82vh)}}
+@media(max-width:420px){.py-top{font-size:11px}.py-layout{width:calc(100% - 22px)}}
