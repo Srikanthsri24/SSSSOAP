@@ -38,13 +38,16 @@ jobs:
         run: pnpm run build
       - name: Start site server
         run: pnpm start -- --port 8787 > /tmp/sssso-server.log 2>&1 &
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
       - name: Export static Pages bundle
+        env:
+          GITHUB_PAGES_BASE: ${{ steps.pages.outputs.base_path }}
         run: |
           for i in {1..30}; do curl --silent --fail http://127.0.0.1:8787/ >/dev/null && break || sleep 2; done
           curl --silent --fail http://127.0.0.1:8787/ >/dev/null
           node scripts/export-github-pages.mjs
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

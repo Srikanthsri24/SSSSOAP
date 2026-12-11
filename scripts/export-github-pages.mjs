@@ -2,7 +2,7 @@ import { mkdir, cp, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const origin = process.env.EXPORT_ORIGIN || "http://127.0.0.1:8787";
-const base = process.env.GITHUB_PAGES_BASE || "/SSSSOAP";
+const base = process.env.GITHUB_PAGES_BASE ?? "/SSSSOAP";
 const out = path.resolve("docs");
 const routes = ["/", "/about", "/wings", "/initiatives", "/districts", "/resources", "/get-involved", "/contact"];
 
