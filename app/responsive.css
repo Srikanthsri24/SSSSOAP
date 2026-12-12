@@ -138,4 +138,3 @@
 }
 .district-map img { display: block; width: 100%; max-width: 540px; height: auto; }
 .district-map .map-caption { position: static; display: block; text-align: center; color: #52615f; }
-.district-map .map-caption a { text-decoration: underline; text-underline-offset: 2px; }
