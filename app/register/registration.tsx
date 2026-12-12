@@ -19,6 +19,7 @@ export default function Registration() {
   const [values, setValues] = useState<Partial<Record<Field, string>>>({});
   const [message, setMessage] = useState("");
   const [contactErrors, setContactErrors] = useState<Partial<Record<"email" | "mobile", string>>>({});
+  const [confirmationEmail, setConfirmationEmail] = useState<string>();
   const [registration, setRegistration] = useState("");
   const [busy, setBusy] = useState(false);
   const submission = useRef("");
@@ -87,7 +88,7 @@ export default function Registration() {
     submission.current ||= crypto.randomUUID();
     try {
       const response = await requestApi("/register", { saiConnectId: "", accommodationType: "None", ...values, id: submission.current });
-      const result = await response.json() as { id: string; error?: string; fields?: Record<string, string[]> };
+      const result = await response.json() as { id: string; error?: string; confirmationEmail?: string; fields?: Record<string, string[]> };
       if (!response.ok) {
         const invalid = Object.keys(result.fields ?? {})[0] as Field | undefined;
         const invalidStep = invalid ? fieldSteps.findIndex((group) => group.includes(invalid)) : -1;
@@ -95,6 +96,7 @@ export default function Registration() {
         setMessage(invalid ? `Please check ${fields[invalid].toLowerCase()}.` : result.error ?? "Registration failed. Please retry.");
         return;
       }
+      setConfirmationEmail(result.confirmationEmail);
       setRegistration(result.id);
       title.current?.focus();
     } catch {
@@ -107,14 +109,14 @@ export default function Registration() {
     <div className="py-layout">
       <aside className="py-intro">
         <div className="py-kicker"><MapPin size={15} /> Prashanthi Nilayam</div>
-        <h1>AP Youth<br />Parthiyatra <em>2027</em></h1>
+        <h1>AP Youth<br />Parthi Yatra <em>2027</em></h1>
         <p>Register for the Andhra Pradesh youth pilgrimage to Prashanthi Nilayam.</p>
         <ol>{steps.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined}><span>{index < step ? <Check size={15} /> : index + 1}</span>{label}</li>)}</ol>
       </aside>
       <section className="py-card">
         <p className="py-kicker">{registration ? "Registration complete" : `Step ${step + 1} of ${steps.length}`}</p>
         <h2 ref={title} tabIndex={-1}>{registration ? "Sai Ram! You’re registered." : steps[step]}</h2>
-        {registration ? <div className="py-success" role="status"><Check size={22} /><div><p>Keep this registration ID for your records.</p><strong>{registration}</strong><a className="py-return-link" href="/">Return to home <ArrowRight size={15} /></a></div></div> :
+        {registration ? <div className="py-success" role="status"><Check size={22} /><div><p>Keep this registration ID for your records.</p><strong>{registration}</strong>{confirmationEmail === "sent" && <p>A confirmation email was sent to {values.email}.</p>}{confirmationEmail === "unavailable" && <p>Email confirmation is unavailable. Your registration is saved.</p>}<a className="py-return-link" href="/">Return to home <ArrowRight size={15} /></a></div></div> :
         <form onSubmit={submit}>
           <div className="py-fields">
             {step === 0 && <>

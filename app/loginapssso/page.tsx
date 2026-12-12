@@ -3,7 +3,7 @@ import Dashboard from "./dashboard";
 import "../parthiyatra.css";
 
 export const metadata: Metadata = {
-  title: "Coordinator Portal | AP Youth Parthiyatra 2027",
+  title: "Coordinator Portal | AP Youth Parthi Yatra 2027",
   robots: { index: false, follow: false },
 };
 

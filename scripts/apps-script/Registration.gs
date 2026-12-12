@@ -14,13 +14,13 @@ const REGISTRATION = {
     "Departure Date from Parthi", "Departure Time (24-Hr HH:MM, IST)", "Accommodation Required",
     "Type of Accommodation", "Have you ever visited Prashanthi Nilayam?", "Registration ID"],
   districts: ["ANAKAPALLI", "ANANTHAPUR", "ANNAMAYYA", "BAPATLA", "CHITTOR", "EAST GODAVARI", "ELURU",
-    "GUNTUR", "KADAPA", "KAKINADA", "KONASEEMA", "KRISHNA", "KURNOOL", "MARKAPURAMM", "NANDYAL",
+    "GUNTUR", "KADAPA", "KAKINADA", "KONASEEMA", "KRISHNA", "KURNOOL", "MARKAPURAM", "NANDYAL",
     "NELLORE", "NTR", "PADERU", "PALNADU", "PARVATHIPURAM MANYAM", "PRAKASAM", "SRI SATHYA SAI",
     "SRIKAKULAM", "TIRUPATI", "VISAKHAPATNAM", "VIZIANAGARAM", "WEST GODAVARI"],
 };
 
 function doGet() {
-  return json_(200, { service: "Parthiyatra registration" });
+  return json_(200, { service: "Parthi Yatra registration" });
 }
 
 function doPost(event) {
@@ -104,7 +104,9 @@ function sheet_() {
   const sheet = SpreadsheetApp.openById(REGISTRATION.spreadsheet).getSheetByName(REGISTRATION.tab);
   if (!sheet) throw new Error("Response tab is unavailable.");
   const existing = sheet.getRange(1, 1, 1, 19).getDisplayValues()[0];
-  if (REGISTRATION.expectedHeaders.slice(0, 18).some((header, index) => header !== existing[index])
+  if (REGISTRATION.expectedHeaders.slice(0, 18).some((header, index) => header !== existing[index]
+        && !(index === 4 && existing[index] === "Mobile Number (WhatsApp)")
+        && !(index === 7 && existing[index] === "District"))
       || (existing[18] && existing[18] !== "Registration ID")) {
     throw new Error("Response headers do not match the registration schema.");
   }
@@ -118,12 +120,13 @@ function validDate_(value) {
 }
 
 function register_(input) {
-  const id = typeof input.id === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(input.id)
-    ? "APY-" + input.id : "";
+  const requestId = typeof input.id === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(input.id)
+    ? input.id : "";
   const entry = {};
   REGISTRATION.fields.slice(1, 18).forEach((key) => {
     entry[key] = typeof input[key] === "string" ? input[key].trim() : "";
   });
+  if (entry.district === "MARKAPURAMM") entry.district = "MARKAPURAM";
   const validTime = (value) => /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
   const oneOf = (key, options) => options.indexOf(entry[key]) !== -1;
   const valid = {
@@ -131,12 +134,12 @@ function register_(input) {
     gender: oneOf("gender", ["Male", "Female"]),
     age: /^[1-9][0-9]$/.test(entry.age),
     mobile: /^[0-9]{10}$/.test(entry.mobile),
-    email: entry.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email),
+    email: entry.email.length <= 254 && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(entry.email),
     saiConnectId: entry.saiConnectId.length <= 80,
     district: oneOf("district", REGISTRATION.districts),
     samithi: entry.samithi.length > 0 && entry.samithi.length <= 200,
     role: oneOf("role", ["DYC", "JDYC", "Samithi Youth Co-ordinator", "Active Youth"]),
-    skill: oneOf("skill", ["Tech Support", "Vedam", "Bhajan", "Singing", "None"]),
+    skill: oneOf("skill", ["Tech Support", "Vedam", "Bhajan", "Singing", "Drama", "Others", "None"]),
     arrivalDate: validDate_(entry.arrivalDate),
     arrivalTime: validTime(entry.arrivalTime),
     departureDate: validDate_(entry.departureDate) && entry.departureDate + entry.departureTime >= entry.arrivalDate + entry.arrivalTime,
@@ -148,15 +151,40 @@ function register_(input) {
   };
   const fields = {};
   Object.keys(valid).filter((key) => !valid[key]).forEach((key) => { fields[key] = ["Check this value."]; });
-  if (!id || Object.keys(fields).length) return json_(400, { error: "Please check the registration details.", fields });
-  return locked_(() => {
+  if (!requestId || Object.keys(fields).length) return json_(400, { error: "Please check the registration details.", fields });
+  const result = locked_(() => {
     const sheet = sheet_();
     const last = sheet.getLastRow();
-    if (last > 1 && sheet.getRange(2, 19, last - 1, 1).createTextFinder(id).matchEntireCell(true).findNext()) {
-      return json_(200, { id });
+    if (last > 1) {
+      const previous = sheet.getRange(2, 20, last - 1, 1).createTextFinder(requestId).matchEntireCell(true).findNext()
+        || sheet.getRange(2, 19, last - 1, 1).createTextFinder("APY-" + requestId).matchEntireCell(true).findNext();
+      if (previous) {
+        const [id, , confirmationEmail] = sheet.getRange(previous.getRow(), 19, 1, 3).getDisplayValues()[0];
+        return { status: 200, id, confirmationEmail: confirmationEmail || "unavailable" };
+      }
     }
-    if (!rateWithinLimit_("register", 80, 60)) return json_(429, { error: "Please retry in a minute." });
-    if (!sheet.getRange("S1").getValue()) sheet.getRange("S1").setValue("Registration ID");
+    if (!rateWithinLimit_("register", 80, 60)) return { status: 429, error: "Please retry in a minute." };
+    const header = sheet.getRange("S1:U1");
+    const expected = ["Registration ID", "Submission Key", "Confirmation Email"];
+    const existing = header.getDisplayValues()[0];
+    if (existing.some((value, index) => value && value !== expected[index])) {
+      throw new Error("Registration metadata columns are already in use.");
+    }
+    if (existing.some((value) => !value)) header.setValues([expected]);
+    const props = PropertiesService.getScriptProperties();
+    const sequenceKey = "AP_27_NEXT_ID";
+    let counter = Number(props.getProperty(sequenceKey));
+    if (!Number.isSafeInteger(counter) || counter < 1) {
+      counter = 1;
+      if (last > 1) {
+        sheet.getRange(2, 19, last - 1, 1).getDisplayValues().forEach(([value]) => {
+          const match = value.match(/^AP_27_(\d+)$/);
+          if (match) counter = Math.max(counter, Number(match[1]) + 1);
+        });
+      }
+    }
+    const id = "AP_27_" + String(counter).padStart(2, "0");
+    props.setProperty(sequenceKey, String(counter + 1));
     const row = last + 1;
     if (row > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 50);
     const literal = (value) => /^[\s\uFEFF]*[=+\-@]/.test(value) ? "'" + value : value;
@@ -165,15 +193,45 @@ function register_(input) {
     sheet.getRange(row, 7).setNumberFormat("@");
     sheet.getRange(row, 12).setNumberFormat("yyyy-mm-dd");
     sheet.getRange(row, 14).setNumberFormat("yyyy-mm-dd");
-    sheet.getRange(row, 1, 1, 19).setValues([[
+    sheet.getRange(row, 1, 1, 21).setValues([[
       new Date(), literal(entry.fullName), entry.gender, entry.age, "'" + entry.mobile, literal(entry.email),
       entry.saiConnectId ? "'" + entry.saiConnectId : "", entry.district, literal(entry.samithi), entry.role, entry.skill,
       dateValue(entry.arrivalDate), entry.arrivalTime, dateValue(entry.departureDate), entry.departureTime,
-      entry.accommodation, entry.accommodationType, entry.visited, id,
+      entry.accommodation, entry.accommodationType, entry.visited, id, requestId, "pending",
     ]]);
     SpreadsheetApp.flush();
-    return json_(201, { id });
+    return { status: 201, id, row };
   });
+  if (result.status === 201) {
+    result.confirmationEmail = sendRegistrationConfirmation_(entry.email, result.id);
+    try {
+      sheet_().getRange(result.row, 21).setValue(result.confirmationEmail);
+    } catch (error) {
+      console.error("Could not record confirmation email status.");
+    }
+  }
+  return json_(result.status, { id: result.id, error: result.error, confirmationEmail: result.confirmationEmail });
+}
+
+function sendRegistrationConfirmation_(recipient, id) {
+  try {
+    if (MailApp.getRemainingDailyQuota() < 1) return "unavailable";
+    MailApp.sendEmail({
+      to: recipient,
+      name: "SSSSO Andhra Pradesh",
+      subject: "AP Youth Parthi Yatra 2027 registration confirmation",
+      body: "Sai Ram! Your registration for AP Youth Parthi Yatra 2027 is confirmed.\n\nRegistration ID: " + id
+        + "\n\nPlease keep this ID for your records.\nhttps://apsssso.org/register/",
+    });
+    return "sent";
+  } catch (_) {
+    console.error("Registration confirmation email could not be sent.");
+    return "unavailable";
+  }
+}
+
+function checkRegistrationEmailPermission() {
+  console.log("Remaining email recipient quota: " + MailApp.getRemainingDailyQuota());
 }
 
 function records_() {
@@ -185,6 +243,7 @@ function records_() {
   return range.getDisplayValues().flatMap((row, index) => {
     if (!row[1]) return [];
     const record = Object.fromEntries(REGISTRATION.fields.map((key, col) => [key, row[col]]));
+    if (record.district === "MARKAPURAMM") record.district = "MARKAPURAM";
     record.id = record.id || "FORM-" + (index + 2);
     if (raw[index][0] instanceof Date) record.submittedAt = Utilities.formatDate(raw[index][0], "Asia/Kolkata", "yyyy-MM-dd HH:mm");
     if (raw[index][11] instanceof Date) record.arrivalDate = Utilities.formatDate(raw[index][11], "Asia/Kolkata", "yyyy-MM-dd");

@@ -84,7 +84,7 @@ export default function RegistrationLauncher() {
     <div ref={launcher} className="registration-launcher" style={point ? { left: point.x, top: point.y, right: "auto", bottom: "auto" } : undefined}>
       <a href="/register/">
         <ClipboardPen size={20} aria-hidden />
-        <span>Register<span className="registration-launcher-event">AP Youth Parthiyatra 2027</span></span>
+        <span>Register<span className="registration-launcher-event">AP Youth Parthi Yatra 2027</span></span>
       </a>
       <button type="button" aria-label="Move registration button" aria-describedby="registration-move-help"
         title="Drag to move. Use arrow keys or Home to reset."

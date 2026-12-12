@@ -93,7 +93,7 @@ export default function Dashboard() {
       })}><LogOut size={15} /> Sign out</button>}</header>
     {loading ? <p className="py-status" role="status">Checking your session…</p> : !email ?
       <div className="py-login"><section className="py-card">
-        <p className="py-kicker">AP Youth Parthiyatra 2027</p><h1>Coordinator sign-in</h1>
+        <p className="py-kicker">AP Youth Parthi Yatra 2027</p><h1>Coordinator sign-in</h1>
         <form onSubmit={signIn} className="py-login-fields">
           <label>Official email<input type="email" name="email" autoComplete="username" required /></label>
           <label>Coordinator access key<input type="password" name="password" autoComplete="current-password" required /></label>
@@ -102,7 +102,7 @@ export default function Dashboard() {
         </form>
       </section></div> :
       <div className="py-dashboard">
-        <div className="py-dashboard-head"><div><p className="py-kicker">AP Youth Parthiyatra 2027</p><h1>Registration overview</h1><p>{email}</p></div>
+        <div className="py-dashboard-head"><div><p className="py-kicker">AP Youth Parthi Yatra 2027</p><h1>Registration overview</h1><p>{email}</p></div>
           <button className="py-button py-quiet" disabled={busy} onClick={() => run(refresh)}><RefreshCw size={16} /> Refresh</button></div>
         {error && <p className="py-error" role="alert">{error}</p>}
         <div className="py-stats">{stats.map(({ name, value, Icon }) => <article key={name}><Icon size={20} /><strong>{value}</strong><span>{name}</span></article>)}</div>

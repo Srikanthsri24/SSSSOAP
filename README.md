@@ -125,7 +125,7 @@ The portable build runs Vinext directly without a host `timeout` command. The ma
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
 
-## Parthiyatra registration
+## Parthi Yatra registration
 
 GitHub Pages serves the React form at `/register/` and the unlisted React
 coordinator dashboard at `/loginapssso/`. Both use the same Google Apps Script
@@ -133,7 +133,7 @@ web app. The web app executes as the deployer and accepts public registration
 requests. Dashboard reads require a coordinator session.
 
 `scripts/apps-script/Registration.gs` is the versioned endpoint source. Deploy
-it in the existing Parthiyatra Apps Script project with access set to **Anyone**.
+it in the existing Parthi Yatra Apps Script project with access set to **Anyone**.
 Set `SCG_ACCESS_KEY_SHA256` and `SCL_ACCESS_KEY_SHA256` in **Script Properties**.
 Each is the SHA-256 hex digest of an independently generated 32-byte random key
 encoded as 64 hex characters. Keep the original keys outside the repository and
