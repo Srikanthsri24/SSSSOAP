@@ -18,7 +18,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [welcome, setWelcome] = useState(true);
   useEffect(() => {
-    const timer = window.setTimeout(() => setWelcome(false), 1600);
+    const timer = window.setTimeout(() => setWelcome(false), 3000);
     return () => window.clearTimeout(timer);
   }, []);
   return <main className="site-shell">
