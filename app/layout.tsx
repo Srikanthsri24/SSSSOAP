@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./responsive.css";
 
 export const metadata: Metadata = {
-  title: "SSSSO Andhra Pradesh | Love in action",
-  description: "Sri Sathya Sai Seva Organisation, Andhra Pradesh — service, education and spiritual care in action.",
+  title: "Sri Sathya Sai Seva Organisations · Andhra Pradesh | Love in action",
+  description: "Sri Sathya Sai Seva Organisations, Andhra Pradesh — service, education and spiritual care in action.",
   other: {
     "codex-preview": "development",
   },

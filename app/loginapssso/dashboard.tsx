@@ -85,7 +85,7 @@ export default function Dashboard() {
   ];
 
   return <main className="py-page">
-    <header className="py-top"><a className="py-brand" href="/"><img src="/ssssoap_logo.jpeg" alt="" /> SSSSO Andhra Pradesh</a>
+    <header className="py-top"><a className="py-brand" href="/"><img src="/ssssoap_logo.jpeg" alt="" /> Sri Sathya Sai Seva Organisations · Andhra Pradesh</a>
       {email && <button className="py-button py-quiet" disabled={busy} onClick={() => run(async () => {
         const response = await requestApi("/logout", {});
         if (!response.ok) throw new Error("Sign-out failed. Please retry.");

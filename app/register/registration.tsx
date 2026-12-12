@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Check, MapPin } from "lucide-react";
 import { choices, districts, fields } from "../../lib/parthiyatra/schema.mjs";
 import { requestApi } from "../../lib/parthiyatra/client";
 
-const steps = ["Participant details", "SSSSO affiliation", "Travel and stay", "Review and submit"];
+const steps = ["Participant details", "Organisation affiliation", "Travel and stay", "Review and submit"];
 type Field = keyof typeof fields;
 const fieldSteps: Field[][] = [
   ["fullName", "gender", "age", "mobile", "email", "saiConnectId"],
@@ -105,11 +105,11 @@ export default function Registration() {
   }
 
   return <main className="py-page">
-    <header className="py-top"><a href="/" className="py-brand"><img src="/ssssoap_logo.jpeg" alt="" /> SSSSO Andhra Pradesh</a><a href="/" className="py-home-link"><ArrowLeft size={15} /> Back to home</a></header>
+    <header className="py-top"><a href="/" className="py-brand"><img src="/ssssoap_logo.jpeg" alt="" /> Sri Sathya Sai Seva Organisations · Andhra Pradesh</a><a href="/" className="py-home-link"><ArrowLeft size={15} /> Back to home</a></header>
     <div className="py-layout">
       <aside className="py-intro">
         <div className="py-kicker"><MapPin size={15} /> Prashanthi Nilayam</div>
-        <h1>AP Youth<br />Parthi Yatra <em>2027</em></h1>
+        <h1>AP Youth<br /> Parthi Yatra <em>2027</em></h1>
         <p>Register for the Andhra Pradesh youth pilgrimage to Prashanthi Nilayam.</p>
         <ol>{steps.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined}><span>{index < step ? <Check size={15} /> : index + 1}</span>{label}</li>)}</ol>
       </aside>
