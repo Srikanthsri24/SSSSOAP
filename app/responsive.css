@@ -128,3 +128,14 @@
   html { scroll-behavior: auto; }
   .site-shell *, .screen-page * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+.district-map {
+  height: auto;
+  min-height: clamp(245px, 32vw, 370px);
+  gap: 12px;
+  padding: clamp(18px, 4vw, 38px);
+  align-content: center;
+}
+.district-map img { display: block; width: 100%; max-width: 540px; height: auto; }
+.district-map .map-caption { position: static; display: block; text-align: center; color: #52615f; }
+.district-map .map-caption a { text-decoration: underline; text-underline-offset: 2px; }
