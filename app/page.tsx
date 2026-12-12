@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QuoteStrip from "./quote-strip";
 import RegistrationLauncher from "./registration-launcher";
 import { ArrowUpRight, BookOpen, CalendarDays, HeartHandshake, Menu, Play, Sparkles, UsersRound, X } from "lucide-react";
@@ -16,7 +16,19 @@ const heroWords = ["LOVE", "SEVA", "SADHANA", "EDUCARE", "UNITY", "COMPASSION"];
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [welcome, setWelcome] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setWelcome(false), 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
   return <main className="site-shell">
+    {welcome && <div className="welcome-screen" aria-hidden="true">
+      <div className="welcome-halo" />
+      <div className="welcome-logo"><img src="/ssssoap_logo.jpeg" alt="" /></div>
+      <p className="welcome-name">Sri Sathya Sai Seva Organisations</p>
+      <p className="welcome-region">Andhra Pradesh</p>
+      <div className="loading-track"><span /></div>
+    </div>}
     <div className="announcement"><span className="pulse-dot" /> Serving through love in Andhra Pradesh <span className="announcement-link">Explore our work <ArrowUpRight size={14} /></span></div>
     <header className="nav-wrap"><a href="#top" className="brand"><span className="brand-mark"><img src="/ssssoap_logo.jpeg" alt="" /></span><span><strong>Sri Sathya Sai Seva Organisations</strong><small>Andhra Pradesh</small></span></a><nav id="site-navigation" aria-label="Main navigation" className={menuOpen ? "nav-links open" : "nav-links"}>{[["About", "/about"], ["Our wings", "/wings"], ["Initiatives", "/initiatives"], ["Districts", "/districts"], ["Resources", "/resources"]].map(([label, href]) => <a href={href} key={label} onClick={() => setMenuOpen(false)}>{label}</a>)}<a href="/get-involved" className="nav-cta" onClick={() => setMenuOpen(false)}>Get involved <ArrowUpRight size={16} /></a></nav><div className="nav-actions"><button className="menu-button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="site-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <Menu size={22} />}</button></div></header>
     <section className="hero" id="top"><div className="hero-glow glow-one" /><div className="hero-glow glow-two" /><div className="hero-particles">{[...Array(18)].map((_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${i * .23}s` }} />)}</div><div className="hero-copy"><div className="eyebrow"><span /> Sri Sathya Sai Seva Organisations</div><h1>Love in action.<br /><em>Service as a way of life.</em></h1><p>Inspired by Bhagawan Sri Sathya Sai Baba, we bring together people across Andhra Pradesh to serve, learn and grow in unity.</p><div className="hero-actions"><a href="/wings" className="button button-primary">Discover our work <ArrowUpRight size={17} /></a><a href="/initiatives" className="text-link"><span className="play-icon"><Play size={12} fill="currentColor" /></span> See our impact</a></div><div className="hero-note"><div className="mini-avatars"><span>ॐ</span><span>♥</span><span>✦</span></div><span>One mission, many hands.<br /><strong>Serving every community with love.</strong></span></div><div className="hero-signal"><span><strong>26</strong> districts</span><span><strong>05</strong> service wings</span><span><strong>∞</strong> possibilities</span></div></div><div className="hero-art"><div className="hero-word-orbit">{heroWords.map((word, i) => <span key={word} style={{ transform: `rotate(${i * 60}deg) translateY(calc(-1 * var(--orbit-radius))) rotate(-${i * 60}deg)`, animationDelay: `${i * .2}s` }}>{word}</span>)}</div><div className="sun-disc"><div className="sun-core">ॐ</div><div className="orbit orbit-a" /><div className="orbit orbit-b" /></div><div className="art-card card-top"><Sparkles size={18} /><span>Inner transformation</span></div><div className="art-card card-bottom"><HeartHandshake size={18} /><span>Selfless service</span></div><div className="art-caption"><span className="caption-line" /><span>Andhra Pradesh · Since 1965</span></div></div><div className="scroll-cue"><span /> Scroll to explore</div></section>
