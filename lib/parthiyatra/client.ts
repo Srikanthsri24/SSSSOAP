@@ -1,4 +1,4 @@
-const endpoint = "https://script.google.com/macros/s/AKfycbwMO3hQuK-xlXsC6pdSJjgkOGDpkDrbvBYz1z98SN4D6WAtrszNZuKiZmYGyG6qHtgExg/exec";
+const endpoint = "https://script.google.com/macros/s/AKfycbxBXL_nVFsT25knZcLKHoNqVFTNODv7fkFAwJ1VN8ltw-u4WFhr9kobB6Unex9Ifqym/exec";
 let session = "";
 
 export async function requestApi(path: string, data: object = {}) {
