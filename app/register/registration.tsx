@@ -2,14 +2,15 @@
 
 import { useState, useRef, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, MapPin } from "lucide-react";
-import { choices, districts, fields } from "../../lib/parthiyatra/schema.mjs";
+import { choices, districts, fields as registrationFields } from "../../lib/parthiyatra/schema.mjs";
 import { requestApi } from "../../lib/parthiyatra/client";
 
 const steps = ["Participant details", "Organisation affiliation", "Travel and stay", "Review and submit"];
+const fields = { ...registrationFields, otherSkill: "Your skill" };
 type Field = keyof typeof fields;
 const fieldSteps: Field[][] = [
   ["fullName", "gender", "age", "mobile", "email", "saiConnectId"],
-  ["district", "samithi", "role", "skill"],
+  ["district", "samithi", "role", "skill", "otherSkill"],
   ["arrivalDate", "arrivalTime", "departureDate", "departureTime", "accommodation", "accommodationType", "visited"],
 ];
 const districtOptions: Record<string, string[]> = districts;
@@ -33,6 +34,7 @@ export default function Registration() {
 
   function update(key: Field, value: string) {
     setValues((old) => ({ ...old, [key]: value,
+      ...(key === "skill" && value !== "Others" ? { otherSkill: "" } : {}),
       ...(key === "district" ? { samithi: "" } : {}),
       ...(key === "accommodation" ? { accommodationType: value === "No" ? "None" : "" } : {}),
     }));
@@ -70,6 +72,10 @@ export default function Registration() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (step === 1 && values.skill === "Others" && !values.otherSkill?.trim()) {
+      setMessage("Enter your skill to continue.");
+      return;
+    }
     if (step === 2) {
       const travel = new FormData(event.currentTarget);
       const arrivalDate = String(travel.get("arrivalDate") ?? "");
@@ -130,6 +136,7 @@ export default function Registration() {
               {select("district", Object.keys(districtOptions))}
               {select("samithi", districtOptions[values.district ?? ""] ?? [], !values.district)}
               {select("role", choices.role)}{select("skill", choices.skill)}
+              {values.skill === "Others" && input("otherSkill", { maxLength: 120, placeholder: "Enter your skill" })}
             </>}
             {step === 2 && <>
               {input("arrivalDate", { type: "date" })}{input("arrivalTime", { placeholder: "HH:MM", pattern: "([01][0-9]|2[0-3]):[0-5][0-9]", maxLength: 5 })}

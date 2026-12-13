@@ -127,6 +127,7 @@ function register_(input) {
     entry[key] = typeof input[key] === "string" ? input[key].trim() : "";
   });
   if (entry.district === "MARKAPURAMM") entry.district = "MARKAPURAM";
+  const otherSkill = typeof input.otherSkill === "string" ? input.otherSkill.trim() : "";
   const validTime = (value) => /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
   const oneOf = (key, options) => options.indexOf(entry[key]) !== -1;
   const valid = {
@@ -140,6 +141,7 @@ function register_(input) {
     samithi: entry.samithi.length > 0 && entry.samithi.length <= 200,
     role: oneOf("role", ["DYC", "JDYC", "Samithi Youth Co-ordinator", "Active Youth"]),
     skill: oneOf("skill", ["Tech Support", "Vedam", "Bhajan", "Singing", "Drama", "Others", "None"]),
+    otherSkill: entry.skill !== "Others" || (otherSkill.length > 0 && otherSkill.length <= 120),
     arrivalDate: validDate_(entry.arrivalDate),
     arrivalTime: validTime(entry.arrivalTime),
     departureDate: validDate_(entry.departureDate) && entry.departureDate + entry.departureTime >= entry.arrivalDate + entry.arrivalTime,
@@ -195,7 +197,8 @@ function register_(input) {
     sheet.getRange(row, 14).setNumberFormat("yyyy-mm-dd");
     sheet.getRange(row, 1, 1, 21).setValues([[
       new Date(), literal(entry.fullName), entry.gender, entry.age, "'" + entry.mobile, literal(entry.email),
-      entry.saiConnectId ? "'" + entry.saiConnectId : "", entry.district, literal(entry.samithi), entry.role, entry.skill,
+      entry.saiConnectId ? "'" + entry.saiConnectId : "", entry.district, literal(entry.samithi), entry.role,
+      entry.skill === "Others" ? "Others: " + otherSkill : entry.skill,
       dateValue(entry.arrivalDate), entry.arrivalTime, dateValue(entry.departureDate), entry.departureTime,
       entry.accommodation, entry.accommodationType, entry.visited, id, requestId, "pending",
     ]]);
